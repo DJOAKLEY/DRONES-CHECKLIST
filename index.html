@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist Drone</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>✈️ Checklist Drone</h1>
+    <p>Contrôles et historique de vol</p>
+  </header>
+
+  <main>
+    <div class="notice">
+      <strong>ℹ️ Attention :</strong> adaptez cette checklist à votre drone et à la réglementation locale.
+    </div>
+
+    <div class="success-message" id="successMessage" aria-live="polite"></div>
+
+    <nav class="tabs" aria-label="Navigation principale">
+      <button type="button" class="tab-button active" data-tab="checklistTab" aria-selected="true">Checklist</button>
+      <button type="button" class="tab-button" data-tab="flightsTab" aria-selected="false">Historique des vols</button>
+      <button type="button" class="tab-button" data-tab="dronesTab" aria-selected="false">Mes drones</button>
+      <button type="button" class="tab-button" data-tab="trainingTab" aria-selected="false">Formation A1-A3</button>
+    </nav>
+
+    <!-- Onglet Checklist -->
+    <section id="checklistTab" class="tab-content active">
+      <div class="checklist-grid">
+        <article class="checklist-card checklist-phase phase-aircraft">
+          <div class="card-header"><span class="checklist-icon" aria-hidden="true">✦</span><h2>Aéronef</h2><div class="card-actions"><button type="button" class="btn-small" data-action="select" data-card="0">Tout cocher ✓</button><button type="button" class="btn-small" data-action="deselect" data-card="0">Tout décocher ✗</button></div></div>
+          <ul class="checklist" data-card="0">
+            <li><input type="checkbox" id="preflight-aircraft-propellers"><label for="preflight-aircraft-propellers">Hélices et bras en bon état.</label></li>
+            <li><input type="checkbox" id="preflight-aircraft-body"><label for="preflight-aircraft-body">État de la coque vérifié.</label></li>
+            <li><input type="checkbox" id="preflight-aircraft-sensors"><label for="preflight-aircraft-sensors">Capteurs propres.</label></li>
+            <li><input type="checkbox" id="preflight-aircraft-batteries"><label for="preflight-aircraft-batteries">Batteries chargées et correctement installées.</label></li>
+            <li><input type="checkbox" id="preflight-aircraft-firmware"><label for="preflight-aircraft-firmware">Firmware à jour.</label></li>
+          </ul>
+        </article>
+
+        <article class="checklist-card checklist-phase phase-pilot">
+          <div class="card-header"><span class="checklist-icon" aria-hidden="true">●</span><h2>Pilote</h2><div class="card-actions"><button type="button" class="btn-small" data-action="select" data-card="1">Tout cocher ✓</button><button type="button" class="btn-small" data-action="deselect" data-card="1">Tout décocher ✗</button></div></div>
+          <ul class="checklist" data-card="1">
+            <li><input type="checkbox" id="preflight-pilot-health"><label for="preflight-pilot-health">En forme physiquement.</label></li>
+            <li><input type="checkbox" id="preflight-pilot-rest"><label for="preflight-pilot-rest">Reposé et concentré.</label></li>
+            <li><input type="checkbox" id="preflight-pilot-substances"><label for="preflight-pilot-substances">Aucune substance altérant la vigilance.</label></li>
+            <li><input type="checkbox" id="preflight-pilot-clothing"><label for="preflight-pilot-clothing">Tenue adaptée aux conditions.</label></li>
+          </ul>
+        </article>
+
+        <article class="checklist-card checklist-phase phase-environment">
+          <div class="card-header"><span class="checklist-icon" aria-hidden="true">☁</span><h2>Environnement</h2><div class="card-actions"><button type="button" class="btn-small" data-action="select" data-card="2">Tout cocher ✓</button><button type="button" class="btn-small" data-action="deselect" data-card="2">Tout décocher ✗</button></div></div>
+          <ul class="checklist" data-card="2">
+            <li><input type="checkbox" id="preflight-env-weather"><label for="preflight-env-weather">Météo et vent vérifiés.</label></li>
+            <li><input type="checkbox" id="preflight-env-visibility"><label for="preflight-env-visibility">Visibilité et plafond adaptés.</label></li>
+            <li><input type="checkbox" id="preflight-env-terrain"><label for="preflight-env-terrain">Terrain et obstacles repérés.</label></li>
+            <li><input type="checkbox" id="preflight-env-people"><label for="preflight-env-people">Présence de tiers prise en compte.</label></li>
+          </ul>
+        </article>
+
+        <article class="checklist-card checklist-phase phase-airspace">
+          <div class="card-header"><span class="checklist-icon" aria-hidden="true">⌖</span><h2>Espace aérien</h2><div class="card-actions"><button type="button" class="btn-small" data-action="select" data-card="3">Tout cocher ✓</button><button type="button" class="btn-small" data-action="deselect" data-card="3">Tout décocher ✗</button></div></div>
+          <ul class="checklist" data-card="3">
+            <li><input type="checkbox" id="preflight-airspace-geoportail"><label for="preflight-airspace-geoportail">Géoportail consulté.</label></li>
+            <li><input type="checkbox" id="preflight-airspace-alphatango"><label for="preflight-airspace-alphatango">AlphaTango consulté si nécessaire.</label></li>
+            <li><input type="checkbox" id="preflight-airspace-notam"><label for="preflight-airspace-notam">NOTAM consultés.</label></li>
+            <li><input type="checkbox" id="preflight-airspace-authorizations"><label for="preflight-airspace-authorizations">Accords préalables obtenus si requis.</label></li>
+          </ul>
+        </article>
+
+        <article class="checklist-card checklist-phase phase-documents">
+          <div class="card-header"><span class="checklist-icon" aria-hidden="true">▤</span><h2>Documents</h2><div class="card-actions"><button type="button" class="btn-small" data-action="select" data-card="4">Tout cocher ✓</button><button type="button" class="btn-small" data-action="deselect" data-card="4">Tout décocher ✗</button></div></div>
+          <ul class="checklist" data-card="4">
+            <li><input type="checkbox" id="preflight-doc-training"><label for="preflight-doc-training">Attestation de formation à jour.</label></li>
+            <li><input type="checkbox" id="preflight-doc-registration"><label for="preflight-doc-registration">Enregistrement exploitant vérifié.</label></li>
+            <li><input type="checkbox" id="preflight-doc-insurance"><label for="preflight-doc-insurance">Assurance responsabilité civile vérifiée.</label></li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="mission-plan">
+        <span class="mission-plan-icon" aria-hidden="true">◇</span>
+        <div><h2>Plan de mission</h2><p>Trajectoire prévue · points de décollage et d'atterrissage · zone de repli en cas d'urgence.</p></div>
+        <label class="mission-plan-check"><input type="checkbox" id="preflight-mission-plan"><span>Mission préparée</span></label>
+      </article>
+
+      <button type="button" class="btn-reset" id="resetChecklist">Réinitialiser toutes les cases</button>
+    </section>
+
+    <!-- Onglet Historique -->
+    <section id="flightsTab" class="tab-content">
+      <article class="card">
+        <h2>Configuration Dropbox</h2>
+        <div class="form-grid"><div class="form-group full"><label for="dropboxToken">Token Dropbox *</label><input type="password" id="dropboxToken" placeholder="Collez votre token Dropbox ici" required><p class="save-info">ℹ️ Votre token est stocké localement et jamais envoyé à un serveur</p></div></div>
+        <div class="actions"><button type="button" id="saveToken">Enregistrer le token</button><button type="button" class="secondary" id="clearToken">Effacer le token</button></div>
+      </article>
+      <article class="card">
+        <h2>Enregistrer un vol</h2>
+        <form id="flightForm">
+          <div class="form-grid">
+            <div class="form-group full"><label for="flightDroneSelect">Drone utilisé *</label><select id="flightDroneSelect" required><option value="">Aucun drone enregistré</option></select><p class="save-info">Sélectionnez un drone enregistré dans « Mes drones ».</p></div>
+            <div class="form-group"><label for="location">Lieu *</label><input type="text" id="location" required></div>
+            <div class="form-group"><label for="date">Date *</label><input type="date" id="date" required></div>
+            <div class="form-group"><label for="startTime">Début *</label><input type="time" id="startTime" required></div>
+            <div class="form-group"><label for="endTime">Fin *</label><input type="time" id="endTime" required></div>
+            <div class="form-group full"><label for="designation">Désignation *</label><input type="text" id="designation" placeholder="Ex. Inspection toiture..." required></div>
+            <div class="form-group full"><label for="comments">Commentaires</label><textarea id="comments" placeholder="Conditions météo, observations..."></textarea></div>
+          </div>
+          <div class="actions"><button type="submit">Enregistrer le vol</button><button type="reset" class="secondary">Réinitialiser</button></div>
+          <p class="save-info">✓ Les données sont sauvegardées dans Dropbox</p>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Historique de vol</h2>
+        <div id="loadingMessage" class="loading">Chargement...</div>
+        <div class="table-wrapper" id="tableContainer" style="display: none;"><table><thead><tr><th>Drone</th><th>N° Série</th><th>Lieu</th><th>Date</th><th>Début</th><th>Fin</th><th>Désignation</th><th>Commentaires</th><th>Action</th></tr></thead><tbody id="flightHistory"></tbody></table></div>
+        <div class="actions"><button type="button" class="danger" id="clearHistory">Effacer tout l'historique</button><button type="button" class="secondary" id="exportData">📥 Télécharger les données</button></div>
+      </article>
+    </section>
+
+    <!-- Onglet Mes drones -->
+    <section id="dronesTab" class="tab-content">
+      <article class="card">
+        <h2>Ajouter un drone</h2>
+        <form id="droneForm">
+          <div class="form-grid"><div class="form-group"><label for="droneRegistryBrand">Marque *</label><input type="text" id="droneRegistryBrand" placeholder="Ex. DJI" required></div><div class="form-group"><label for="droneRegistryModel">Modèle *</label><input type="text" id="droneRegistryModel" placeholder="Ex. Air 3S" required></div><div class="form-group"><label for="droneRegistrySerial">N° de série *</label><input type="text" id="droneRegistrySerial" required></div><div class="form-group full"><label for="droneRegistryNotes">Notes</label><textarea id="droneRegistryNotes" placeholder="Informations complémentaires..."></textarea></div></div>
+          <div class="actions"><button type="submit">Ajouter le drone</button><button type="reset" class="secondary">Réinitialiser</button></div>
+        </form>
+      </article>
+      <article class="card"><h2>Mes drones</h2><p id="emptyDrones" class="empty-message">Aucun drone enregistré.</p><div class="table-wrapper"><table><thead><tr><th>Marque</th><th>Modèle</th><th>N° de série</th><th>Notes</th><th>Action</th></tr></thead><tbody id="droneList"></tbody></table></div></article>
+    </section>
+
+    <!-- Onglet Formation : créé uniquement dans index.html -->
+    <section id="trainingTab" class="tab-content" aria-labelledby="trainingTitle"></section>
+  </main>
+
+  <footer>Checklist générique à adapter avant utilisation.</footer>
+
+  <script src="script.js"></script>
+  <script src="drones.js"></script>
+  <script src="formation.js"></script>
+</body>
+</html>
