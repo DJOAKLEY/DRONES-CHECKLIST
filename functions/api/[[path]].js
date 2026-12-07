@@ -1,6 +1,9 @@
-const SESSION_COOKIE = "drone_session";
-const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const SESSION_COOKIE = "__Host-drone_session";
+const SESSION_TTL_SECONDS = 2 * 60 * 60;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+const MIN_APP_PASSWORD_LENGTH = 16;
 const HISTORY_PATH = "/drone/historique-vols.json";
 const DRONES_PATH = "/drone/drones.json";
 const DROPBOX_API = "https://api.dropboxapi.com";
@@ -84,6 +87,7 @@ function requireConfigured(env) {
   if (publicUrl.protocol !== "https:" || publicUrl.origin !== env.PUBLIC_URL.replace(/\/$/, "")) throw new Error("PUBLIC_URL doit être une origine HTTPS sans barre oblique finale.");
   if (redirectUrl.origin !== publicUrl.origin || redirectUrl.pathname !== "/api/auth/callback") throw new Error("DROPBOX_REDIRECT_URI doit être PUBLIC_URL + /api/auth/callback.");
   if (textEncode(env.SESSION_SECRET).length < 32) throw new Error("SESSION_SECRET doit contenir au moins 32 octets.");
+  if (env.APP_PASSWORD.length < MIN_APP_PASSWORD_LENGTH) throw new Error(`APP_PASSWORD doit contenir au moins ${MIN_APP_PASSWORD_LENGTH} caractères.`);
 }
 
 async function encryptedTokenKey(env) {
@@ -187,6 +191,14 @@ async function handle(request, env) {
 
   if (path === "/api/auth/login" && method === "POST") {
     if (!sameOrigin(request, env)) return json({ error: "Origine de requête non autorisée." }, 403);
+
+    const ip = request.headers.get("cf-connecting-ip") || "inconnu";
+    const failKey = `login_fail:${ip}`;
+    const failures = Number(await env.DRONE_KV.get(failKey)) || 0;
+    if (failures >= LOGIN_MAX_ATTEMPTS) {
+      return json({ error: "Trop de tentatives. Réessayez dans 15 minutes." }, 429);
+    }
+
     let body;
     try { body = await readJsonBody(request); } catch (error) { return json({ error: error.message }, 400); }
     if (typeof body?.password !== "string") return json({ error: "Mot de passe incorrect." }, 401);
@@ -199,8 +211,13 @@ async function handle(request, env) {
     const b = new Uint8Array(supplied);
     let mismatch = 0;
     for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
-    if (mismatch !== 0) return json({ error: "Mot de passe incorrect." }, 401);
 
+    if (mismatch !== 0) {
+      await env.DRONE_KV.put(failKey, String(failures + 1), { expirationTtl: LOGIN_WINDOW_SECONDS });
+      return json({ error: "Mot de passe incorrect." }, 401);
+    }
+
+    await env.DRONE_KV.delete(failKey);
     const value = await signedValue(env, "session", {
       exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
       nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(16)))
@@ -279,6 +296,7 @@ async function handle(request, env) {
     let flights;
     try { flights = await readJsonBody(request); } catch (error) { return json({ error: error.message }, 400); }
     if (!Array.isArray(flights) || flights.length > 5000) return json({ error: "Le corps doit être un tableau de 0 à 5 000 vols." }, 400);
+    if (!flights.every(vol => vol && typeof vol === "object" && !Array.isArray(vol))) return json({ error: "Données de vol invalides." }, 400);
     try {
       await dropboxUploadJson(env, HISTORY_PATH, flights);
       return json({ ok: true });
